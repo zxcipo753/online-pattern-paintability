@@ -1,0 +1,549 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.97in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,float,lmodern}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Online pattern paintability: nonrepetitive, acyclic, star, and frugal colorings at arbitrary order},
+  pdfauthor={Qian Peng and Peiwei Wu},
+  pdfsubject={Adaptive online list coloring of finite graphs},
+  pdfkeywords={online list coloring, nonrepetitive coloring, acyclic edge coloring, star coloring, Shearer region}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Sreg}{\mathcal S}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Pnt}{\mathrm P}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\paperlink}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\del}{\setminus}
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\title{\bfseries Online pattern paintability: nonrepetitive, acyclic,\\
+star, and frugal colorings at arbitrary order}
+\author{Qian Peng\thanks{Corresponding author.
+  \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}.
+  ORCID \href{https://orcid.org/0009-0009-2486-2485}{0009-0009-2486-2485}.}
+  \and Peiwei Wu\thanks{ORCID \href{https://orcid.org/0009-0008-3096-1669}{0009-0008-3096-1669}.}}
+\date{December 10, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In the painting game, each color is available for one turn on a set chosen by an adaptive adversary. We prove that every graph of maximum degree \(d\) is nonrepetitively paintable with \(d^2+(3/2^{1/3}+o(1))d^{5/3}\) tokens per vertex. For acyclic and star vertex painting the leading upper bounds are \((9/2^{5/3}+o(1))d^{4/3}\) and \((16\sqrt6/9+o(1))d^{3/2}\). For acyclic edge painting, \(2(d-1)+\lceil2.15145(d-1)\rceil\) tokens per edge suffice for \(d\ge2\). The estimates hold uniformly in the order of the graph. When each site targets a uniformly random remaining token, we determine the maximum probability that a block of sites receives the same turn color. The signed independence polynomial selects an irrevocable reply preserving all the resulting constraints. Processing sites in order of remaining budget allows Painter to withhold an offer on the basis of earlier decisions in the same turn. We also obtain bounds for frugal and defective colorings, hypergraph paths, and patterns specified by matchings within a batch.
+\par\smallskip\noindent\textit{2020 Mathematics Subject Classification.} Primary 05C15, secondary 05C65, 05D40.
+\par\noindent\textit{Keywords.} Online list coloring, nonrepetitive coloring, acyclic edge coloring, star coloring, Shearer region.
+\end{abstract}
+
+\section{Introduction}
+
+A repetitive coloring on a path can be recognized as soon as its last vertex receives a color. At that point an offline algorithm can erase part of the path and try again. In the painting game, a color that has passed will never be offered again, and every vertex already painted keeps its color. Even on a path on four vertices the difficulty is visible. If the first and third vertices have received the same color, Painter must remember this when deciding whether to paint the second and fourth together. Longer paths leave many such decisions outstanding at once.
+
+We use the online list model of Schauz~\cite{Schauz} and Zhu~\cite{Zhu}. The ground set \(U\) is finite and known to both players. Each site starts with \(k\) tokens. On each turn Lister marks a nonempty set of unpainted sites and spends one token at each. Painter assigns that turn's new color to a subset of the marked sites. A site may be painted on its last mark. Lister wins if a site is still unpainted after its last mark, or if Painter creates a forbidden pattern. Lister sees the entire history before choosing the next offer. A winning strategy gives a bound on the corresponding list parameter. Indeed, present each color in the union of the lists once, marking its unpainted list holders, and omit empty offers.
+
+All graphs below are finite and simple, of maximum degree at most \(d\). Paths and cycles are simple and may have chords. A vertex coloring is \emph{nonrepetitive} if the two halves of every even-order path have different color sequences. An \emph{acyclic} coloring is proper and has no bichromatic cycle. A \emph{star} coloring is proper and every two color classes induce a star forest. For a proper coloring this is equivalent to forbidding a bichromatic path on four vertices. For edges, acyclicity requires a proper edge coloring in which every cycle uses at least three colors. We use a subscript \(\Pnt\) for the least winning token budget. The principal bounds are
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+ \(\pi_{\Pnt}(G)\le d^2+(3/2^{1/3}+o(1))d^{5/3}\)
+    & (Theorem~\ref{th:thue}),\\
+ \(\chi_{a,\Pnt}(G)\le (9/2^{5/3}+o(1))d^{4/3}\)
+    & (Theorem~\ref{th:acyclic}),\\
+ \(\chi_{s,\Pnt}(G)\le (16\sqrt6/9+o(1))d^{3/2}\)
+    & (Theorem~\ref{th:star}),\\
+ \(\chi'_{a,\Pnt}(G)\le 2D+\lceil2.15145D\rceil,\quad D=d-1\ge1\)
+    & (Theorem~\ref{th:edge}).
+\end{tabular}
+\end{center}
+All asymptotics are for \(d\to\infty\), uniformly in \(\abs{V(G)}\). Theorem~\ref{th:other} treats frugality, defect, paths in hypergraphs, and matching constraints between choices offered in one batch.
+
+\paragraph{Relation to earlier bounds.}
+Alon, Grytczuk, Hałuszczak and Riordan~\cite{AGHR} established the quadratic scale for nonrepetitive graph coloring, originally in the edge formulation. Dujmović, Joret, Kozik and Wood~\cite[Theorem~1]{DJKW} proved the vertex \emph{list} bound \((1+o(1))d^2\). Our bound attains the same leading upper coefficient with adaptive lists. Known ordinary examples require \(\Omega(d^2/\log d)\) colors~\cite[\S1.1]{DJKW}. A matching lower coefficient for the painting game remains unknown.
+
+Alon, McDiarmid and Reed~\cite{AMR} obtained the \(d^{4/3}\) scale for acyclic vertex coloring, and Fertin, Raspaud and Reed~\cite{FRR} obtained the \(d^{3/2}\) scale for star coloring. The corresponding offline upper coefficients include \(3/2\) for acyclic coloring by Gonçalves, Montassier and Pinlou~\cite{GMP} and \(\sqrt8\) for star coloring by Esperet and Parreau~\cite{EP}. Wanless and Wood~\cite{WW} obtain the latter coefficient for lists by counting extensions of partial hypergraph colorings. Bradshaw~\cite{BradshawI} treats both vertex exponents through restrictions on connected bicolored subgraphs. Our coefficients for these two problems are larger. The examples in~\cite{AMR,FRR} give the respective exponents up to logarithmic factors and leave the leading constants undetermined.
+
+For edges, Esperet and Parreau~\cite[Corollary~1 and \S4.1]{EP} obtain \(4(d-1)\) offline, including for lists. They exclude adjacency and bichromatic four-cycles before using entropy compression on longer cycles. We use the same distinction between short and long conflicts. Its online cost must be bounded over the entire lifetime of each edge. Giotis, Kirousis, Psaromiligkos and Thilikos~\cite{GKPT} prove \(\lceil3.74(d-1)\rceil+1\) for an ordinary palette. A more recent common-palette bound is given by Kirousis, Livieratos and Singh~\cite{KLS}. Theorem~\ref{th:edge} leaves open an online bound of \(4(d-1)\). The conjectured \(d+2\) already concerns ordinary acyclic edge coloring~\cite{KLS}.
+
+Two other games put different choices in the hands of the players. Keszegh and Zhu~\cite{KZ} nonrepetitively color an online partial \(t\)-tree with \(4^t\) colors as its vertices arrive. In Bradshaw's graph coloring game~\cite{BradshawII}, two players place colors on vertices in turn. Here the graph is given at the outset and Lister controls which sites may receive each new color.
+
+\paragraph{From one equality to a strategy.}
+Start by letting each site target one of its remaining tokens uniformly. If two sites have \(a\) and \(b\) tokens, the largest probability with which Lister can make the two targets fall on one turn is \(1/\max(a,b)\). A forbidden repetition is a conjunction of such equalities on disjoint pairs. Section~\ref{sec:blocks} computes the analogous probability for a block of any size. Simply summing all pattern probabilities would charge the order of the graph even for disjoint paths. Instead we keep the risks in the strict Shearer region of the support intersection graph. The conditional transfer from our work on ordinary painting~\cite{PW} and its single-clique form are proved in Section~\ref{sec:transfer}. The latter form lets Painter inspect sites in sequence. It is what makes the four-cycle test possible before Painter commits to an edge.
+
+\section{One-move transfer and initialization}\label{sec:transfer}
+
+Let \(H\) be a finite graph on an index set \(I\). For \(A\subseteq I\) and \(x\ge0\), put
+\[
+ Q_A(x)=\sum_{\substack{J\subseteq A\\J\ {\rm independent\ in}\ H}}
+          (-1)^{|J|}\prod_{i\in J}x_i,\qquad
+ \Sreg_H=\{x\ge0: Q_A(x)>0\text{ for every }A\subseteq I\}.
+\]
+In particular \(Q_\varnothing=1\). We call \(A\) feasible at \(x\) if all its subsets have positive polynomial. Write \(N[i]=N_H(i)\cup\{i\}\) and \(A-i=A\del\{i\}\). Shearer's lemma~\cite{Shearer} and the theory of the independent-set polynomial~\cite{SS,HSV} motivate this region. The next proposition uses it at one fixed history and one fixed offer.
+
+\begin{proposition}[Conditional transfer]\label{pr:transfer}
+Suppose \(x\in\Sreg_H\). Let \(Y\) be a nonnegative integrable random vector satisfying, for each \(i\in I\),
+\begin{equation}\label{eq:conditional}
+ \E\!\left[Y_i\mid\sigma(Y_j:j\in I\del N[i])\right]\le x_i
+ \quad\text{almost surely}.
+\end{equation}
+Then \(\Prb(Y\in\Sreg_H)>0\).
+\end{proposition}
+
+We first establish the ratio inequalities needed both for this proposition and for sequential choices. Splitting independent sets according to whether they contain \(i\in A\) gives
+\begin{equation}\label{eq:deletion}
+ Q_A=Q_{A-i}-x_iQ_{A\del N[i]}.
+\end{equation}
+On feasible sets, \(\rho(i,A)=Q_A/Q_{A-i}\) belongs to \((0,1]\). Feasibility is downward closed in the coordinates. Indeed, decreasing \(x_i\) by \(t\ge0\) adds \(tQ_{A\del N[i]}\) to each polynomial with \(i\in A\), and leaves the others fixed. Apply this successively to the coordinates being decreased.
+
+\begin{lemma}[Ratios on induced sets]\label{lem:ratios}
+If \(i\in A\subseteq T\) and \(T\) is feasible, then
+\begin{equation}\label{eq:ratio}
+ \rho(i,A)\ge\rho(i,T).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Induct on \(|T|\), the singleton case being immediate. List the neighbors \(j_1,\ldots,j_m\) of \(i\) in \(A\). Put \(A_0=A\del N[i]\) and \(A_\ell=A_0\cup\{j_1,\ldots,j_\ell\}\). By deletion,
+\begin{equation}\label{eq:ratioexpand}
+ 1-\rho(i,A)=x_i\,\frac{Q_{A_0}}{Q_{A-i}}
+             =x_i\prod_{\ell=1}^m\rho(j_\ell,A_\ell)^{-1}.
+\end{equation}
+For \(T\), start at \(T\del N[i]\), insert the same \(m\) neighbors in the same order, then insert the remaining neighbors of \(i\) in \(T\). Each of the first \(m\) intermediate sets contains its counterpart \(A_\ell\) and is contained in \(T-i\). Induction increases each inverse ratio. Every extra inverse ratio is at least one. The resulting product times \(x_i\) is \(1-\rho(i,T)\), proving~\eqref{eq:ratio}.
+\end{proof}
+
+For any fixed \(W\subseteq I\), the same insertion order gives, for \(S\subseteq T\) with \(T\) feasible,
+\begin{equation}\label{eq:manyratio}
+ \frac{Q_{S\del W}}{Q_S}\le\frac{Q_{T\del W}}{Q_T}.
+\end{equation}
+Indeed, insert \(S\cap W\) first on each side, use~\eqref{eq:ratio} for each inverse ratio, then insert \((T\del S)\cap W\) on the right. In particular, when adding a single coordinate \(i\) to a feasible outside set \(T\), the test \(y_iQ_{T\del N[i]}/Q_T<1\) implies the corresponding test on every subset of \(T\).
+
+\begin{proof}[Proof of Proposition~\ref{pr:transfer}]
+For \(y\ge0\), set \(F_A(y)=Q_A(y)\) when \(A\) is feasible and \(F_A(y)=0\) otherwise. Equation~\eqref{eq:deletion} shows \(0\le F_A\le1\). With \(B=A\del N[i]\) we claim that
+\begin{equation}\label{eq:clip}
+ F_A(y)=[F_{A-i}(y)-y_iF_B(y)]_+,
+ \qquad [t]_+=\max\{t,0\}.
+\end{equation}
+If \(A-i\) is infeasible, both sides vanish. Otherwise \(B\) is feasible. By~\eqref{eq:manyratio} with \(W=N[i]\), positivity of \(Q_A\) is then equivalent to feasibility of all of \(A\). Applying deletion proves~\eqref{eq:clip}, including at equality.
+
+Write \(P_A=\E F_A(Y)\). Since \(F_B(Y)\) depends only on coordinates outside \(N[i]\), taking expectations in~\eqref{eq:clip} and using~\eqref{eq:conditional} yields
+\begin{equation}\label{eq:Pstep}
+ P_A\ge P_{A-i}-x_iP_B.
+\end{equation}
+We prove by induction on \(|A|\) that \(P_A>0\) and, for all \(i\in A\),
+\begin{equation}\label{eq:Ptarget}
+ \frac{P_A}{P_{A-i}}\ge\frac{Q_A(x)}{Q_{A-i}(x)}.
+\end{equation}
+Start at \(P_\varnothing=1\). For nonempty \(A\), insert the elements of \((A-i)\del B\) one at a time into \(B\). Every intermediate set lies in \(A-i\), so multiplying the inductive bounds gives
+\begin{equation}\label{eq:telescope}
+ P_{A-i}/P_B\ge Q_{A-i}(x)/Q_B(x).
+\end{equation}
+Divide~\eqref{eq:Pstep} by \(P_{A-i}>0\) and use~\eqref{eq:telescope}. The lower bound becomes \(1-x_iQ_B(x)/Q_{A-i}(x)=Q_A(x)/Q_{A-i}(x)>0\). This establishes both assertions. In particular \(P_I>0\), and \(F_I\) is positive only on \(\Sreg_H\).
+\end{proof}
+
+There is a simpler test when only a clique of risks changes. Let \(C\) be a clique, put \(T=I\del C\), and fix feasible coordinates on \(T\). Write \(y_i\) for the new coordinates on \(C\). For \(S\subseteq T\) and \(J\subseteq C\), an independent set meets \(J\) in at most one element. Thus
+\begin{equation}\label{eq:cliquedelete}
+ Q_{S\cup J}=Q_S-\sum_{i\in J}y_iQ_{S\del N[i]}.
+\end{equation}
+\begin{proposition}[Updating a clique]\label{pr:clique}
+Nonnegative coordinates \(y_i\), \(i\in C\), extend the given outside coordinates to a vector in \(\Sreg_H\) exactly when
+\begin{equation}\label{eq:clique}
+ \sum_{i\in C}y_i\,\frac{Q_{T\del N[i]}}{Q_T}<1 .
+\end{equation}
+Consequently, starting at a feasible vector, if only clique coordinates change and each has conditional mean at most its previous value, a feasible outcome has positive conditional probability.
+\end{proposition}
+\begin{proof}
+After division by \(Q_S\) in~\eqref{eq:cliquedelete}, each subtracted coefficient is positive and is largest at \(S=T\) by~\eqref{eq:manyratio}. Thus~\eqref{eq:clique} implies positivity on every induced set \(S\cup J\), and is necessary by taking \(S=T\) and \(J=C\).
+For a random update the conditional expectation of its left side is at most its old value, which is strictly less than one. It is therefore strictly less than one on an outcome of positive conditional probability.
+\end{proof}
+
+\begin{lemma}[Initialization by counting supports]\label{lem:support}
+Give each index \(e\) a nonempty support \(V_e\) in a finite ground set \(U\), and join distinct indices whose supports meet. Write \(s_e=|V_e|\). If \(p_e\ge0\) and some \(z>1\) satisfies
+\begin{equation}\label{eq:load}
+ L_v(z):=\sum_{e:\,v\in V_e}p_e z^{s_e}\le z-1
+ \qquad(v\in U),
+\end{equation}
+then \(p\in\Sreg_H\). Distinct indices may have identical supports.
+\end{lemma}
+\begin{proof}
+Fix an arbitrary subfamily \(A\) of indices. For \(W\subseteq U\), let \(P(W)\) be the signed sum over pairwise disjoint supports from \(A\) contained in \(W\), giving a chosen index \(e\) weight \(-p_e\). When \(v\in W\), a contributing collection uses either no support through \(v\) or exactly one. Thus
+\begin{equation}\label{eq:ground}
+ P(W)=P(W-v)-\sum_{\substack{e\in A\\v\in V_e\subseteq W}}p_e P(W\del V_e).
+\end{equation}
+Starting with \(P(\varnothing)=1\), induct on \(|W|\) to prove \(P(W)/P(W-v)\ge 1/z\) for every \(v\in W\). By deleting the \(s_e-1\) sites of \(V_e-v\) from \(W-v\), induction gives \(P(W\del V_e)/P(W-v)\le z^{s_e-1}\). Divide~\eqref{eq:ground} by \(P(W-v)>0\) and apply~\eqref{eq:load}. The ratio is at least \(1-(z-1)/z=1/z>0\). At \(W=U\) we obtain \(Q_A(p)>0\) for the prescribed subfamily. This proves strict feasibility even when a load attains \(z-1\).
+\end{proof}
+
+This is the clique structure behind cluster-expansion local lemma criteria~\cite{BFPS}. The criterion counts every support meeting a ground site, regardless of its size. In a graph of any given order the family of paths or cycles is finite. An infinite series with nonnegative terms majorizing its site loads can therefore be used for every order, with no limiting polynomial and no truncation error.
+
+We record also the usual product test. If \(0<a_i<1\) and \(p_i\le a_i\prod_{j\in N(i)}(1-a_j)\), deletion gives \(\rho(i,A)\ge1-a_i>0\) by induction. Indeed, insert the neighbors as in~\eqref{eq:ratioexpand} and bound their inverse ratios by \(1/(1-a_j)\). For \(D=\Delta(H)\) the choice \(a_i=1/[2(D+1)]\) shows that \(p_i\le1/[4(D+1)]\) suffices, since \((1-a_i)^D\ge1-Da_i\ge1/2\). In the support setting one can take \(a_e=p_ez^{s_e}\), omitting zero risks. If \(a_e\le1/2\) and \(2\max_v L_v(z)\le\log z\), then
+\[
+ -\sum_{j\in N(e)}\log(1-a_j)
+ \le 2\sum_{v\in V_e}L_v(z)\le s_e\log z .
+\]
+This implies the product test. We use the larger range allowed by~\eqref{eq:load} for the bounds below.
+
+\section{Equal-turn blocks and adaptive guards}\label{sec:blocks}
+
+A \emph{block} is a set \(B\) of at least two distinct sites required to receive the same color for a particular pattern to occur. A \emph{pattern} \(e\) consists of one or more pairwise disjoint blocks. Occurrence means that every prescribed block is monochromatic. Colors in different blocks may coincide. Write
+\[
+ V_e=\bigcup_{B\in e}B,\qquad s_e=\abs{V_e},\qquad
+ r_e=\sum_{B\in e}(\abs B-1).
+\]
+Thus a two-colored alternating six-cycle can be forbidden by one pattern with two blocks of size three. Separate edge constraints ensure properness.
+
+\subsection{The value of a live block}
+
+At a fixed offer, provisionally let each marked site \(i\) with \(h_i\) tokens before the offer fire independently with probability \(1/h_i\). A firing paints it with the current color. A miss reduces its budget to \(h_i-1\). This is the one-turn law obtained by targeting a uniformly random remaining token. The actual strategy will choose a particular supported reply at each turn.
+
+A block is \emph{complete} if all its sites were painted together and \emph{broken} if equality is permanently impossible. For example, a mixture of painted and unpainted sites at a turn boundary is broken, since the old color has expired. Give complete and broken blocks the respective values one and zero. All sites of any other block are live. For such a block put
+\begin{equation}\label{eq:block}
+ R_B(h)=\frac{\min_{i\in B}h_i}{\prod_{i\in B}h_i}.
+\end{equation}
+
+\begin{lemma}[Block equality]\label{lem:block}
+Fix the full past and the offered subset \(T\subseteq B\) of a live block. Put \(P=\prod_{i\in B}h_i\) and \(h'_i=h_i-\ind_{\{i\in T\}}\). Then
+\begin{equation}\label{eq:blockstep}
+ \E R'_B=\frac{\min_{i\in B}h'_i+\ind_{\{T=B\}}}{P}\le R_B(h).
+\end{equation}
+Synchronous offers attain equality. Starting with a live block, its value is the maximum attainable probability of eventual completion under the provisional firing law, over adaptive offer schedules.
+\end{lemma}
+\begin{proof}
+If everyone misses, the probability is \(\prod_i h'_i/P\). Multiplying by the new value gives \(\min_i h'_i/P\). If a budget \(h'_i\) is zero this branch has probability zero, as does its indicated contribution. Everyone fires with probability \(1/P\) when \(T=B\), and cannot do so otherwise. Every other firing set is nonempty and proper and breaks the block. This proves the identity. For \(T=B\) the minimum falls by exactly one. For \(T\ne B\) it can only decrease, and falls precisely when \(T\) contains a minimizer. Complete and broken blocks are absorbing.
+
+Iterating the conditional inequality bounds the probability of completion by any finite time by the starting value, since a completed block has value one. Increasing the time horizon gives the same bound on eventual completion. If all sites are offered together until the first firing, completion or breakage occurs within \(\min_i h_i\) offers, and equality holds at every step. The terminal expectation is then exactly the completion probability.
+\end{proof}
+
+\begin{proposition}[Painting forbidden patterns]\label{pr:patterns}
+Give pattern \(e\) initial risk \(p_e=k^{-r_e}\). If \(p\in\Sreg_H\) for the support intersection graph \(H\), then Painter can avoid every pattern with \(k\) tokens per site. In particular~\eqref{eq:load} suffices.
+\end{proposition}
+\begin{proof}
+Set \(X_e=\prod_{B\in e}R_B\) at every turn boundary. Initially \(R_B=k^{1-|B|}\), as required. Conditional on a history and offer, the next block values within one pattern use disjoint sets of independent coins. By Lemma~\ref{lem:block} their expected product is at most \(X_e\). Moreover the entire vector of next risks outside \(N[e]\) is determined by coins off \(V_e\), independently of the coins on \(V_e\). This proves~\eqref{eq:conditional} for \(Y_e=X'_e\). Proposition~\ref{pr:transfer} supplies a reply for which \(X'\in\Sreg_H\).
+
+A realized pattern would give \(X'_e=1\), violating the singleton inequality \(1-X'_e>0\). A last-mark coin fires with probability one, so every supported reply paints all sites on their last marks. Fix an order on replies and always choose the first supported feasible one. This gives a deterministic strategy. Each turn spends at least one of at most \(k|U|\) tokens, so the game ends with every site painted. The construction gives no polynomial running-time bound.
+\end{proof}
+
+\subsection{Withholding offers after some decisions are known}
+
+For edge painting we shall skip a real offer if taking it would close a short conflict. A query is an offer that survives this test. Give each site a positive \emph{virtual budget} for queries. A skipped site spends its real token if marked and keeps its virtual budget. A queried site with virtual budget \(h_i\) hits with probability \(1/h_i\); a miss costs one virtual token. Within a turn the hits all receive the same real color.
+
+The order of queries matters. With two live sites of budgets \((1,2)\), offer both and inspect the second one first. Query the first only if the second hits. With probability \(1/2\) both hit. Otherwise both remain live with budgets \((1,1)\). The next boundary value is one in either case, although the starting value was \(1/2\). The guard has used the answer at the larger budget to decide whether to expose the minimum.
+
+\begin{lemma}[Adaptive guard]\label{lem:guard}
+Scan all live sites in nondecreasing order of their \emph{start-of-turn} virtual budgets, resolving ties by a fixed order. Skip unoffered sites. For each offered site a guard may decide to skip or query using the entire history of earlier decisions on this turn. With boundary values~\eqref{eq:block}, there are intermediate block values whose conditional means do not increase at any site. The products for disjoint blocks in each pattern preserve strict Shearer feasibility by a sequence of clique updates. No restriction on the distance to previously inspected sites is required.
+\end{lemma}
+\begin{proof}
+Fix a block live at the beginning of the turn. Before its first site is scanned it has the value~\eqref{eq:block}. Its first site has budget \(m=\min_i h_i\). After at least one member has been scanned, use the following values.
+\begin{itemize}
+\item If all scanned members hit, give the block value \(1/\prod_{j\ {\rm unscanned}}h_j\). The empty product is one.
+\item If no scanned member hit, give it the minimum divided by the product of all current budgets in the block, using the reduced budget after each queried miss.
+\item If some but not all scanned members hit, give it value zero for the rest of the turn and thereafter.
+\end{itemize}
+A skip counts as a scanned member without a hit. In the third case at least one member has received the present color and another can never receive it.
+
+If the first member is skipped the no-hit value is unchanged. If it is queried, the hit contributes \(1/P\) to the conditional mean, where \(P=\prod_{i\in B}h_i\). If \(m>1\), a miss makes the new minimum \(m-1\) and replaces the denominator by \(P(m-1)/m\). Its contribution, after multiplication by \((m-1)/m\), is \((m-1)/P\). If \(m=1\) only the hit branch exists. In both cases the sum of the contributions is exactly \(m/P\).
+
+Suppose next that at least one member has been scanned and all scanned members have hit. At budget \(h\), a queried hit multiplies the value by \(h\) and has probability \(1/h\). A miss or skip sets the value to zero. Now suppose that at least one member has been scanned and none has hit. A later hit breaks equality. A later skip leaves all budgets unchanged. On a queried miss with \(h>1\), write \(P_0,m_0\) for the product and minimum just before the query and \(m'\) for the new minimum. The contribution of the miss is
+\[
+ \frac{h-1}{h}\,\frac{m'}{P_0(h-1)/h}
+ =\frac{m'}{P_0}\le\frac{m_0}{P_0}.
+\]
+For \(h=1\) the hit breaks the block with certainty. These inequalities apply conditional on the entire exposed past. A previously complete or broken block keeps its boundary value throughout. After the last site is scanned the three cases give, respectively, a completed block, a live block with updated budgets, and a broken block. Thus the values agree across successive turns.
+
+When site \(i\) is scanned, at most one factor of a given pattern changes, since its blocks are disjoint. Every changed pattern contains \(i\), so these patterns form a clique. All other factors and all coordinates outside that clique are fixed given the exposed past. The conditional mean of each changed product is at most its previous value. Proposition~\ref{pr:clique} permits a feasible choice at this step, including any deterministic skip. Iteration proves the assertion for the whole turn. A guard that queries every member at synchronous offers realizes the equality case of Lemma~\ref{lem:block}.
+\end{proof}
+
+In particular, with initial virtual budget \(b\), condition~\eqref{eq:load} is imposed \emph{once}, at \(p_e=b^{-r_e}\). Subsequent choices preserve \(\Sreg_H\). If along every play the guard skips each still-live site at most \(s\) times when marked, \(b+s\) real tokens suffice. An unpainted site after that many real marks would have missed at least \(b\) queries, whereas its \(b\)-th query is a forced hit.
+
+\section{Nonrepetitive, acyclic, and star vertex painting}\label{sec:vertex}
+
+\begin{theorem}[Nonrepetitive painting]\label{th:thue}
+For \(d>4\), put \(u=(4/d)^{1/3}\) and \(z=1+1/(du^2)\). Then
+\[
+ \pi_{\Pnt}(G)\le\ceil{\frac{d^2 z^2}{1-u}}
+   =d^2+\frac{3}{2^{1/3}}d^{5/3}+O(d^{4/3}).
+\]
+\end{theorem}
+\begin{proof}
+On each unoriented path \(v_1,\ldots,v_{2j}\) use the \(j\) blocks \(\{v_i,v_{i+j}\}\), \(1\le i\le j\). Occurrence is exactly a repetition. The case \(j=1\) enforces properness. For a prescribed site \(v\), choose one of \(2j\) positions in an oriented path and grow the path in both directions from \(v\). There are at most \(d\) choices for each of \(2j-1\) new vertices. Each unoriented path through \(v\) is counted in both directions. At most \(jd^{2j-1}\) patterns of this size contain \(v\), each of risk \(k^{-j}\). For \(q=d^2z^2/k<1\),
+\begin{equation}\label{eq:thueload}
+ L_v(z)\le\frac1d\sum_{j\ge1}j q^j
+          =\frac{q}{d(1-q)^2}.
+\end{equation}
+The proposed \(k\) gives \(q\le1-u\), so the last expression is at most \(1/(du^2)=z-1\). Apply Proposition~\ref{pr:patterns}. Finally \(u=2^{2/3}d^{-1/3}\) and \(z-1=2^{-4/3}d^{-1/3}\). The first correction in \(z^2/(1-u)\) has coefficient \(2\cdot2^{-4/3}+2^{2/3}=3/2^{1/3}\). The ceiling changes the answer by less than one.
+\end{proof}
+
+The leading coefficient one also follows from the product test. For \(d>8\), take \(t=d^{-1/3}\), \(z=1+t\) and \(k=\lceil d^2z^2/(1-2t)\rceil\). Equation~\eqref{eq:thueload} gives \(2L_v\le t/2\le\log(1+t)\), and each inflated risk \((z^2/k)^j\) is below \(1/2\). For any smaller positive degree, taking \(q\) sufficiently small in~\eqref{eq:thueload} still gives a bound independent of the order.
+
+For acyclic coloring, four-cycles determine which obstructions to keep. In \(K_{d,d}\) a vertex lies on \((d-1)\binom d2\) squares. At risk \(k^{-2}\) each, they alone require order \(d^{3/2}\) tokens in the direct load test. A pair with many common neighbors is a diagonal of many such squares. Requiring different colors on the pair removes all of them at once and leaves a joint cost of order \(d^2/k^{3/2}\).
+
+\begin{theorem}[Acyclic vertex painting]\label{th:acyclic}
+Every graph of maximum degree at most \(d\) satisfies
+\[
+ \chi_{a,\Pnt}(G)\le \bigl(9/2^{5/3}+o(1)\bigr)d^{4/3}.
+\]
+\end{theorem}
+\begin{proof}
+For a real threshold \(h>0\) call an unordered pair \emph{heavy} if its codegree is at least \(h\), and \emph{light} otherwise. Forbid equality on every edge and every heavy pair, counting coincidences once. Keep a four-cycle only if both diagonals are light, and keep every even cycle of length at least six. For each retained \(2j\)-cycle take its odd and even positions as blocks. Their joint risk is \(k^{-2(j-1)}\). A proper bichromatic cycle alternates, hence is even. A discarded square would have a heavy monochromatic diagonal. The prescribed constraints therefore imply acyclicity.
+
+Fix \(v\), let \(a_w=|N(v)\cap N(w)|\) for \(w\ne v\), let \(H_v\) count heavy partners of \(v\), and let \(C_v\) count retained squares through \(v\). We have
+\begin{equation}\label{eq:heavy}
+ hH_v+\frac{2}{h}C_v\le\sum_{w\ne v}a_w\le d(d-1).
+\end{equation}
+Indeed each heavy partner contributes at least \(h\). If \(w\) is light, then at most \(\binom{a_w}{2}\le ha_w/2\) retained squares have \(w\) opposite \(v\), by choosing their two common neighbors. Each square has a unique opposite vertex. Summing over light and heavy partners gives the first inequality. The sum counts length-two walks from \(v\) with a distinct endpoint, giving the second.
+
+A \(2j\)-cycle through \(v\) can be traced in two directions starting at \(v\). At most \(d^{2j-1}\) ordered choices of the other vertices are possible, and the closing edge is determined. Bound \(d(d-1)\) by \(d^2\) in~\eqref{eq:heavy}. With \(q=(zd/k)^2<1\), the edge cost, the joint cost of heavy pairs and light squares, and the remaining cycles give
+\begin{equation}\label{eq:acycload}
+ L_v(z)\le \frac{dz^2}{k}
+ +d^2\max\!\left\{\frac{z^2}{hk},\frac{hz^4}{2k^2}\right\}
+ +\frac{z^6d^5}{2k^4(1-q)} .
+\end{equation}
+For the middle term, multiply the two summands on the left of~\eqref{eq:heavy} by their respective costs per unit. For the last term, the length-six contribution is at most \(z^6d^5/(2k^4)\) and each successive upper bound is \(q\) times the preceding one.
+
+Take \(h=\sqrt{2k}/z\). The two costs per unit are equal, and their joint contribution is at most \(d^2z^3/(\sqrt2\,k^{3/2})\). For fixed \(z>1\) and \(k=\lceil c d^{4/3}\rceil\), \(q=O(d^{-2/3})\). The first and last terms in~\eqref{eq:acycload} are \(O(d^{-1/3})\). Thus every \(c>[z^3/(\sqrt2(z-1))]^{2/3}\) suffices for all large \(d\). The logarithmic derivative \(2/z-2/[3(z-1)]\) changes sign from negative to positive at \(z=3/2\). The minimum is therefore \(9/2^{5/3}=2.834822\ldots\). Taking the limsup and then decreasing \(c\) to this value proves the theorem.
+\end{proof}
+
+\begin{theorem}[Star painting]\label{th:star}
+For every \(d\ge2\), with \(z=4/3\),
+\[
+ \chi_{s,\Pnt}(G)\le
+ \ceil{\frac{z^2}{2(z-1)}
+   \left(d+\sqrt{d^2+8(z-1)d(d-1)^2}\right)}
+ =\left(\frac{16\sqrt6}{9}+o(1)\right)d^{3/2}.
+\]
+\end{theorem}
+\begin{proof}
+Use pair constraints on edges. On each path \(v_1v_2v_3v_4\), forbid the simultaneous equalities \(\varphi(v_1)=\varphi(v_3)\) and \(\varphi(v_2)=\varphi(v_4)\) in the coloring \(\varphi\). In a proper coloring these are exactly the bichromatic four-vertex paths. Through a fixed vertex there are at most \(d(d-1)^2\) unoriented paths with that vertex as an endpoint. Orient such a path from that endpoint. There are also at most \(d(d-1)^2\) with the vertex internal. Orient this time so that it is the second vertex, choose its two path neighbors in order, then choose the last vertex. Thus it suffices that
+\begin{equation}\label{eq:starload}
+ dz^2/k+2d(d-1)^2z^4/k^2\le z-1 .
+\end{equation}
+Solving the quadratic for \(k\) gives the stated ceiling for any \(z>1\). The leading coefficient \(z^2\sqrt{2/(z-1)}\) has logarithmic derivative \(2/z-1/[2(z-1)]\), so is minimized at \(4/3\), giving \(16\sqrt6/9=4.354648\ldots\).
+\end{proof}
+
+The product test also gives order-independent certificates for these two problems with larger constants. At \(z=2\), \(k=\lceil64d^{4/3}\rceil\) makes twice the right side of~\eqref{eq:acycload} tend to \(16/(\sqrt{2}\,64^{3/2})<\log 2\), with the balanced threshold \(h\). For \(k=\lceil64d^{3/2}\rceil\), twice the left side of~\eqref{eq:starload} tends to \(64/64^2<\log 2\). The inflated pair risks are at most \(4/k\). For cycles of length \(2j\ge4\) they are \(2^{2j}k^{-(2j-2)}\le16/k^2\) when \(k\ge2\). These estimates verify the individual-risk requirement uniformly in the cycle length.
+
+\section{Acyclic edge painting}\label{sec:edge}
+
+Use edges as sites, and put \(D=d-1\). There are two ways to pay for properness and four-cycles. Counting them as patterns gives a useful baseline. Skipping an offer that would create either conflict is less expensive, provided there is a bound on how often a single edge can be skipped.
+
+\subsection{Counting all conflicts}
+
+An edge belongs to at most \(2D\) adjacent pairs. It belongs to at most \(D^{2j-2}\) unoriented \(2j\)-cycles. To see this, fix an orientation of the edge and trace the other \(2j-1\) edges of a cycle back to its prescribed starting point. The first \(2j-2\) steps each have at most \(D\) choices and the last is determined. In \(K_{d,d}\) the exact count is \(((D)_{j-1})^2\), where \((D)_s\) denotes the number of ordered selections of \(s\) distinct elements of a \(D\)-set. Indeed, the new vertices in each part form such an ordered selection, independently. In particular the count has the stated leading term for each fixed \(j\).
+
+Forbid each adjacent equality and give every even cycle its two alternating blocks of edges. Their risks are respectively \(1/k\) and \(k^{-(2j-2)}\). Properness excludes odd bichromatic cycles. With \(C=k/D\) and \(1<z<C\), the load contributed by all cycles is bounded by
+\[
+ z^2\sum_{j\ge2}(z/C)^{2j-2}=\frac{z^4}{C^2-z^2}.
+\]
+Thus the direct test is
+\begin{equation}\label{eq:direct}
+ F_C(z):=z-1-\frac{2z^2}{C}-\frac{z^4}{C^2-z^2}\ge0 .
+\end{equation}
+The adjacent-pair term alone requires \(C\ge\min_{z>1}2z^2/(z-1)=8\). Including the cycles raises the threshold of this test to a value \(C_{\rm direct}\) between \(9.52370\) and \(9.52372\), as proved below. In particular \(k=\lceil9.52372D\rceil\) suffices. A coarser integer choice is \(k=16d\). At \(z=2\) the pair cost is at most \(1/2\), and the cycle series is at most \(4/63\), since \((zd/k)^2=1/64\).
+
+This threshold concerns the displayed incidence bounds with one common site weight \(z\). Allowing distinct pattern weights \(a_e\) while still requiring \(a_e\ge p_ez^{s_e}\) and \(\sum_{e:\,v\in V_e}a_e\le z-1\) cannot improve that calculation. For fixed \(z\) every site sum is minimized by taking equality in the individual lower bounds.
+
+\subsection{The number of skipped offers}
+
+\begin{theorem}[Acyclic edge painting]\label{th:edge}
+For every finite simple graph of maximum degree at most \(d\ge2\),
+\[
+ \chi'_{a,\Pnt}(G)\le 2(d-1)+\ceil{2.15145(d-1)} .
+\]
+\end{theorem}
+
+\begin{proof}
+Scan the edges as in Lemma~\ref{lem:guard}. In a turn the provisional hits already selected form a matching \(M\). Skip an offered edge \(e\) if adding it to \(M\) would violate properness or would form a bichromatic four-cycle with a previous color. Otherwise query \(e\). Each earlier color is itself a matching. The test preserves properness and excludes every bichromatic four-cycle, since the last edge of the later color on such a cycle would have been skipped.
+
+Fix an unpainted edge \(e=uv\) and a prefix of the turns for which it is still live. Let \(n_1\) and \(n_2\) count the turns in this prefix on which respectively one and two edges other than \(e\) incident with \(u\) or \(v\) were painted. Each painted edge is removed forever, so
+\begin{equation}\label{eq:skipcount}
+ n_1+2n_2\le (\deg u-1)+(\deg v-1)\le2D .
+\end{equation}
+On these turns there can be at most \(n_1+n_2\) skips of \(e\), since it is considered at most once per turn. Consider a remaining turn on which \(e\) was skipped. The current color then has no edge incident with \(u\) or \(v\), and adjacency cannot have caused the skip. A four-cycle witness consists of two earlier edges \(ux,vy\) with the same color and an opposite edge \(xy\) already chosen on the current turn (Figure~\ref{fig:square}). The two earlier edges belong to a turn counted by \(n_2\). Since that color is a matching, it specifies \(x\) and \(y\) uniquely. Since the graph is simple, it specifies at most one edge \(xy\). That edge can be painted on only one turn. Assign to the skip any witnessing earlier turn. Two of the remaining skipped turns cannot receive the same assignment. This accounts for at most \(n_2\) further skips, giving at most \(n_1+2n_2\le2D\) in total. The argument also applies to the history ending immediately after a skip by counting the selected edges in the last partial turn.
+
+\begin{figure}[H]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(295,64)
+\put(15,7){\circle*{3}}\put(83,7){\circle*{3}}
+\put(15,52){\circle*{3}}\put(83,52){\circle*{3}}
+\put(15,7){\line(0,1){45}}\put(83,7){\line(0,1){45}}
+\put(15,52){\line(1,0){68}}
+\multiput(18,7)(8,0){8}{\line(1,0){4}}
+\put(5,4){\makebox(0,0){\(u\)}}\put(93,4){\makebox(0,0){\(v\)}}
+\put(5,54){\makebox(0,0){\(x\)}}\put(93,54){\makebox(0,0){\(y\)}}
+\put(115,49){\makebox(0,0)[l]{\(ux,vy\)}}
+\put(115,30){\makebox(0,0)[l]{\(xy\)}}
+\put(115,11){\makebox(0,0)[l]{\(uv\)}}
+\put(155,49){\makebox(0,0)[l]{painted on one earlier turn}}
+\put(155,30){\makebox(0,0)[l]{selected on the current turn}}
+\put(155,11){\makebox(0,0)[l]{skipped on the current turn}}
+\end{picture}
+\caption{A previous color at both endpoints of \(uv\) determines the only opposite edge that can witness this skip.}\label{fig:square}
+\end{figure}
+
+Give each edge \(b=\lceil2.15145D\rceil\) virtual tokens. Only the alternating patterns on cycles of length at least six now need polynomial control. With \(C=b/D\) their load is bounded by \(z^2\sum_{j\ge3}(z/C)^{2j-2}\). Hence~\eqref{eq:load} holds as soon as
+\begin{equation}\label{eq:guardedload}
+ G_C(z):=z-1-\frac{z^6}{C^2(C^2-z^2)}\ge0,\qquad 1<z<C .
+\end{equation}
+At \(z=1.17117\) the left side is positive for \(C=2.15145\), by the exact calculation in Table~\ref{tab:edge}. It increases with \(C\). Lemma~\ref{lem:guard} therefore keeps all the longer cycles from becoming bichromatic. Equation~\eqref{eq:skipcount} and the subsequent injection allow \(2D\) real offers in addition to the \(b\) virtual queries. This proves the stated budget.
+\end{proof}
+
+The guard reduces the leading coefficient of the direct test by more than half. Its two short-conflict tests have a shared allowance \(2D\) over the life of an edge. A nonempty matching needs just one token per edge, and an edgeless graph has no edge to paint.
+
+\subsection{Rational bounds for the two thresholds}
+
+For either \(J_C=F_C\) or \(J_C=G_C\), let its threshold be the infimum of \(C>1\) for which \(J_C(z)\ge0\) somewhere in \(1<z<C\). Each subtracted term is a power series in \(z\) with nonnegative coefficients on \(0<z<C\). In each case a term of degree at least two has positive coefficient, so \(J_C''(z)<0\). The derivative starts at one and tends to \(-\infty\) at \(C\). The unique maximum on \((0,C)\) is attained at the zero of the derivative. It depends continuously on \(C\), by strict negative second derivative and the implicit function theorem, and its value increases strictly with \(C\), by comparison at the old maximizer. Since \(J_C(z)<0\) for \(z\le1\) in this interval, a change of sign of the maximum brackets the desired threshold.
+
+Here is an arithmetic certificate for each sign. All terminating decimals in Table~\ref{tab:edge} are exact rationals. For its lower endpoint \(\ell\) the table uses \(a,b\) with \(J'_\ell(a)>0>J'_\ell(b)\). The maximizer is in \([a,b]\), and the tangent at \(a\) bounds its value above by \(U=J_\ell(a)+(b-a)J'_\ell(a)\). At the upper endpoint \(r\), the single witness \(w\) suffices. To check the rational inequalities, put \(A=z^4/(C^2-z^2)\) and \(B=z^6/[C^2(C^2-z^2)]\). Direct differentiation gives
+\[
+ F'_C(z)=1-4z/C-A\bigl(4/z+2z/(C^2-z^2)\bigr),\qquad
+ G'_C(z)=1-B\bigl(6/z+2z/(C^2-z^2)\bigr).
+\]
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}crrrrrrr@{}}
+\toprule
+\(J\)& \(\ell\) & \(r\) & \(a\) & \(b\) & \(w\) & \(10^7 U\) & \(10^7 J_r(w)\)\\
+\midrule
+\(F\)&9.52370&9.52372&1.76857&1.76860&1.76858&\(<-7\)&\(>10\)\\
+\(G\)&2.15144&2.15145&1.17115&1.17119&1.17117&\(<-33\)&\(>5\)\\
+\bottomrule
+\end{tabular}
+\caption{Upper and lower bounds on the maximum, using one tangent and one function value.}\label{tab:edge}
+\end{table}
+For instance, the sign of \(G_{2.15145}(1.17117)\) is the sign of
+\[
+ 17117\cdot 100000\cdot215145^2(215145^2-117117^2)-117117^6 .
+\]
+Substitution in the displayed derivative formulas gives \(0<10^5F'_\ell(a)<1\), \(10^5F'_\ell(b)<-1\) in the first row, and \(6<10^5G'_\ell(a)<7\), \(10^5G'_\ell(b)<-14\) in the second. Thus \(9.52370<C_{\rm direct}<9.52372\), and the long-cycle virtual-budget threshold lies in \((2.15144,2.15145)\).
+
+\section{Neighborhoods, hypergraph paths, and matching constraints}\label{sec:other}
+
+A proper coloring is \(b\)-\emph{frugal} if each color occurs at most \(b\) times in every open neighborhood. A coloring of \emph{defect} \(b\) requires each color class to induce maximum degree at most \(b\). In the latter game a reply may paint adjacent vertices. Denote binomial coefficients with lower argument exceeding the upper one by zero.
+
+The batch model uses the same fixed pattern supports and disjoint blocks as in Section~\ref{sec:blocks}. On a turn, Lister supplies a finite set of \(s_i\) fresh entries at each live site \(i\), with \(0\le s_i\le h_i\), spending \(s_i\) tokens. At least one entry must be offered. For each block in each pattern, Lister declares a set of forbidden simultaneous tuples from the product of its offered sets, with each coordinate projection injective. All declarations for the batch precede Painter's reply, and may depend on the full earlier history. Painter chooses at most one entry per site. A block completes if all its sites choose entries on the same turn and their tuple belongs to its declared relation. Different blocks of a pattern can complete on different turns. The pattern is forbidden when all its blocks complete. On a pair, the tuple relation is a partial matching, as in the DP-painting game of Kim, Kostochka, Li and Zhu~\cite{KKLZ}.
+
+\begin{theorem}[Further pattern games]\label{th:other}
+The following budgets suffice.
+\begin{enumerate}
+\item For \(b\ge1\) and \(d\ge1\), a sufficient budget per vertex for \(b\)-frugal painting is
+\[
+ \ceil{\max\left\{8d,\,
+ \left(2^{b+2}d\binom{d-1}{b}\right)^{1/b}\right\}}
+   =O_b(d^{1+1/b}).
+\]
+\item For defect \(b\ge0\) and \(d\ge1\), a sufficient budget is
+\[
+ \max\left\{1,\ceil{\left[2^{b+2}
+ \left(\binom d{b+1}+d\binom{d-1}{b}\right)\right]^{1/(b+1)}}\right\}.
+\]
+\item Let a family of even-order sequences of distinct sites have at most \(n_j\) sequences of order \(2j\) through any one site, counted up to reversal. If \(\sum_{j\ge1}n_j(z^2/k)^j\le z-1\) for some \(z>1\), the family is nonrepetitively paintable with \(k\) tokens. In a hypergraph of rank at most \(r\) and maximum vertex incidence degree \(\Delta\), the path bound~\eqref{eq:thueload} applies with \(d=(r-1)\Delta\), in particular to simple Berge paths.
+\item In the batch model, \(k\) tokens per site suffice for every prescribed pattern family satisfying~\eqref{eq:load} with \(p_e=k^{-r_e}\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For frugality, keep proper edge constraints and forbid an equal-color block on each \((b+1)\)-subset of each neighborhood. A vertex belongs to at most \(d\binom{d-1}{b}\) of the latter, by choosing a neighboring center and \(b\) other neighbors of that center. At \(z=2\) the edge load is at most \(4d/k\) and the new load is at most \(2^{b+1}d\binom{d-1}{b}/k^b\). The stated budget bounds each by \(1/2\). This gives~\eqref{eq:load}, and the order estimate follows from \(\binom{d-1}{b}\le d^b/b!\).
+
+For defect \(b\), take one block consisting of a center and \(b+1\) of its neighbors. It is monochromatic precisely when this choice witnesses excessive monochromatic degree at the center. A site is the center in at most \(\binom d{b+1}\) blocks and is a chosen neighbor in at most \(d\binom{d-1}{b}\). The risk is \(k^{-(b+1)}\) and the support size is \(b+2\). The proposed budget makes the resulting load at \(z=2\) at most one. Isolated sites in either game can always be painted on their first offer. Proper painting alone also yields the elementary defect bound \(d+1\). Take a maximal independent set in each offer. Every miss removes a distinct neighbor forever, so no site misses more than \(d\) times.
+
+For sequences, pair corresponding positions in the two halves. Each sequence contributes a pattern of rank \(j\) and support size \(2j\), giving exactly the claimed load majorant. The two-section of a hypergraph joins distinct vertices belonging to a common hyperedge. Every vertex has at most \((r-1)\Delta\) such neighbors. The vertex sequence of a simple Berge path is a simple path there, since consecutive vertices lie in a common hyperedge. If several Berge paths have the same vertex sequence they impose just one restriction. Apply the path count from Theorem~\ref{th:thue}. A two-section with no edges has no path constraint of positive length.
+
+Finally fix a history and all tuple declarations of one batch. At each site independently, select each offered entry with probability \(1/h_i\), choosing none with the remaining probability. For a still-live block put \(P=\prod_{i\in B}h_i\) and let \(m\) be the number of declared tuples. If no entry is chosen anywhere in the block, its contribution to the next mean value is \(\min_i(h_i-s_i)/P\), by the same cancellation as in Lemma~\ref{lem:block}. If some remaining budget would be zero, this branch has probability zero. Each declared tuple has probability \(1/P\). These outcomes are disjoint, and every other outcome with a selection breaks the block permanently. The exact next mean is therefore
+\begin{equation}\label{eq:batch}
+ \frac{\min_{i\in B}(h_i-s_i)+m}{\prod_{i\in B}h_i}
+ \le \frac{\min_{i\in B} h_i}{\prod_{i\in B}h_i}.
+\end{equation}
+Indeed, take \(j\) minimizing \(h_j\). Injectivity gives \(m\le s_j\), so the numerator is at most \(h_j-s_j+m\le h_j\). The formula allows empty fibers or an empty relation. Completed and broken blocks retain their values. Disjoint blocks in each pattern again multiply in expectation, and risks on all nonneighbors use only choices outside the pattern. Proposition~\ref{pr:transfer} applies just as in Proposition~\ref{pr:patterns}. When the full remaining budget is offered, some entry must be selected at that site in every supported reply. Each nonempty batch spends a token, so this proves a winning strategy.
+\end{proof}
+
+For pairs on graph edges, the last assertion avoids every declared matching conflict. For higher-order patterns the tuple rules are part of the game data. A correspondence cover on adjacent vertices alone does not specify a comparison between arbitrary positions of a path colored in different batches. Distance-two constraints admit a simpler bound in the ordinary game. Apply the maximal-independent-set strategy to the square \(G^2\), of maximum degree at most \(d^2\), to obtain \(d^2+1\) tokens.
+
+\paragraph{Finite checks.}
+The accompanying Python program enumerates block offers, joint firing laws, induced polynomials and guarded decisions at small budgets. It checks the rational edge certificates, the square charge on ordered matching histories, and complete plays on \(K_{3,3}\). The proofs above establish the statements for every finite order and every adaptive history.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, posed the online pattern-paintability problems, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+
+\bibitem{AGHR} N. Alon, J. Grytczuk, M. Hałuszczak and O. Riordan.
+\paperlink{10.1002/rsa.10057}{Nonrepetitive colorings of graphs}.
+\emph{Random Structures Algorithms} \textbf{21} (2002), no.~3--4, 336--346.
+
+\bibitem{AMR} N. Alon, C. McDiarmid and B. Reed.
+\paperlink{10.1002/rsa.3240020303}{Acyclic coloring of graphs}.
+\emph{Random Structures Algorithms} \textbf{2} (1991), no.~3, 277--288.
+
+\bibitem{BFPS} R. Bissacot, R. Fernández, A. Procacci and B. Scoppola.
+\paperlink{10.1017/S0963548311000253}{An improvement of the Lovász local lemma via cluster expansion}.
+\emph{Combin. Probab. Comput.} \textbf{20} (2011), no.~5, 709--719.
+
+\bibitem{BradshawI} P. Bradshaw.
+\paperlink{10.1002/jgt.22827}{Graph colorings with restricted bicolored subgraphs: I. Acyclic, star, and treewidth colorings}.
+\emph{J. Graph Theory} \textbf{100} (2022), no.~2, 362--370.
+
+\bibitem{BradshawII} P. Bradshaw.
+\paperlink{10.1002/jgt.22786}{Graph colorings with restricted bicolored subgraphs: II. The graph coloring game}.
+\emph{J. Graph Theory} \textbf{100} (2022), no.~2, 371--383. First published online in 2021.
+
+\bibitem{DJKW} V. Dujmović, G. Joret, J. Kozik and D. R. Wood.
+\paperlink{10.1007/s00493-015-3070-6}{Nonrepetitive colouring via entropy compression}.
+\emph{Combinatorica} \textbf{36} (2016), no.~6, 661--686.
+
+\bibitem{EP} L. Esperet and A. Parreau.
+\paperlink{10.1016/j.ejc.2013.02.007}{Acyclic edge-coloring using entropy compression}.
+\emph{European J. Combin.} \textbf{34} (2013), no.~6, 1019--1027.
+
+\bibitem{FRR} G. Fertin, A. Raspaud and B. Reed.
+\paperlink{10.1002/jgt.20029}{Star coloring of graphs}.
+\emph{J. Graph Theory} \textbf{47} (2004), no.~3, 163--182.
+
+\bibitem{GKPT} I. Giotis, L. Kirousis, K. I. Psaromiligkos and D. M. Thilikos.
+\paperlink{10.1016/j.tcs.2016.12.011}{Acyclic edge coloring through the Lovász Local Lemma}.
+\emph{Theoret. Comput. Sci.} \textbf{665} (2017), 40--50.
+
+\bibitem{GMP} D. Gonçalves, M. Montassier and A. Pinlou.
+\paperlink{10.1016/j.disc.2019.111772}{Acyclic coloring of graphs and entropy compression method}.
+\emph{Discrete Math.} \textbf{343} (2020), no.~4, 111772.
+
+\bibitem{HSV} N. J. A. Harvey, P. Srivastava and J. Vondrák.
+\paperlink{10.1137/1.9781611975031.102}{Computing the independence polynomial: from the tree threshold down to the roots}.
+In \emph{Proceedings of the Twenty-Ninth Annual ACM--SIAM Symposium on Discrete Algorithms}, SIAM, 2018, 1557--1576.
+
+\bibitem{KZ} B. Keszegh and X. Zhu.
+\paperlink{10.1016/j.dam.2020.04.026}{A note about online nonrepetitive coloring \(k\)-trees}.
+\emph{Discrete Appl. Math.} \textbf{285} (2020), 108--112.
+
+\bibitem{KKLZ} S.-J. Kim, A. V. Kostochka, X. Li and X. Zhu.
+\paperlink{10.1016/j.dam.2020.06.009}{On-line DP-coloring of graphs}.
+\emph{Discrete Appl. Math.} \textbf{285} (2020), 443--453.
+
+\bibitem{KLS} L. Kirousis, J. Livieratos and A. Singh.
+\href{https://arxiv.org/abs/2602.14859}{An improvement on the bound for the acyclic chromatic index}.
+arXiv:2602.14859 (2026).
+
+\bibitem{PW} Q. Peng and P. Wu.
+\paperlink{10.5281/zenodo.25018802}{Online list coloring of triangle-free, clique-free, and locally sparse graphs}.
+Preprint, 2026.
+
+\bibitem{Schauz} U. Schauz.
+\paperlink{10.37236/166}{Mr. Paint and Mrs. Correct}.
+\emph{Electron. J. Combin.} \textbf{16} (2009), no.~1, R77.
+
+\bibitem{SS} A. D. Scott and A. D. Sokal.
+\paperlink{10.1007/s10955-004-2055-4}{The repulsive lattice gas, the independent-set polynomial, and the Lovász local lemma}.
+\emph{J. Stat. Phys.} \textbf{118} (2005), no.~5--6, 1151--1261.
+
+\bibitem{Shearer} J. B. Shearer.
+\paperlink{10.1007/BF02579368}{On a problem of Spencer}.
+\emph{Combinatorica} \textbf{5} (1985), no.~3, 241--245.
+
+\bibitem{WW} I. M. Wanless and D. R. Wood.
+\paperlink{10.1137/21M1421015}{A general framework for hypergraph coloring}.
+\emph{SIAM J. Discrete Math.} \textbf{36} (2022), no.~3, 1663--1677.
+
+\bibitem{Zhu} X. Zhu.
+\paperlink{10.37236/216}{On-line list colouring of graphs}.
+\emph{Electron. J. Combin.} \textbf{16} (2009), no.~1, R127.
+
+\end{thebibliography}
+\end{document}

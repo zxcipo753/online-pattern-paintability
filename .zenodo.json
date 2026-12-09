@@ -1,0 +1,42 @@
+{
+  "title": "Online pattern paintability: nonrepetitive, acyclic, star, and frugal colorings at arbitrary order",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-10",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "type": "ContactPerson",
+      "affiliations": []
+    }
+  ],
+  "description": "<p>In the adaptive painting game on a finite graph of maximum degree d, nonrepetitive vertex coloring needs at most d<sup>2</sup> + (3/2<sup>1/3</sup> + o(1))d<sup>5/3</sup> tokens per vertex. Acyclic and star vertex painting have leading upper coefficients 9/2<sup>5/3</sup> at exponent 4/3 and 16√6/9 at exponent 3/2. Acyclic edge painting needs at most 2(d − 1) + ⌈2.15145(d − 1)⌉ tokens per edge for d ≥ 2. The bounds are uniform in graph order.</p><p>Under independent uniform target tokens, the maximum probability that a block receives one turn color is its minimum remaining budget divided by the product of its budgets. The signed independence polynomial supports simultaneous updates of pattern risks and sequential updates on a clique. Ordering queries by increasing remaining budget permits a guard to use earlier decisions in the same turn. The method also applies to frugal and defective vertex colorings, vertex paths in hypergraphs, and coordinatewise injective matching tuples in adaptive batches.</p>",
+  "keywords": [
+    "online list coloring",
+    "nonrepetitive coloring",
+    "acyclic edge coloring",
+    "star coloring",
+    "frugal coloring",
+    "Shearer region",
+    "05C15",
+    "05C65",
+    "05D40"
+  ],
+  "access_right": "open",
+  "language": "eng",
+  "license": "CC-BY-4.0"
+}

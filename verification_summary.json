@@ -1,0 +1,78 @@
+{
+  "adaptive_guards": {
+    "ordered_budget_vectors": 336,
+    "reverse_order_example": {
+      "budgets": [
+        1,
+        2
+      ],
+      "maximum_next_value": "1",
+      "starting_value": "1/2"
+    }
+  },
+  "batched_matching": {
+    "pair_cases": 4828,
+    "triple_cases": 973
+  },
+  "block_equality": {
+    "disjoint_pair_laws": 1296,
+    "offers": 18932,
+    "strict": 12711
+  },
+  "conditional_transfer": {
+    "graph_law_pairs": 2040,
+    "strictly_feasible_pairs": 96
+  },
+  "degree_certificates": {
+    "cubic_parameters": [
+      3,
+      4,
+      8,
+      20,
+      100,
+      1000
+    ],
+    "frugal_degree_parameter_pairs": 80,
+    "general_degrees": [
+      2,
+      8,
+      64,
+      512,
+      4096,
+      1000000,
+      1000000000
+    ]
+  },
+  "edge_coefficient_intervals": {
+    "direct": [
+      "9.52370",
+      "9.52372"
+    ],
+    "guarded_virtual": [
+      "2.15144",
+      "2.15145"
+    ]
+  },
+  "four_cycle_charging": {
+    "maximum_charged_skips": 4,
+    "ordered_matching_prefixes": 432
+  },
+  "guarded_edge_painting": {
+    "scanned_sites": 837,
+    "seeded_complete_games": 24,
+    "six_cycles_per_graph": 6,
+    "squares_per_graph": 9
+  },
+  "path_cycle_incidence": {
+    "site_threshold_cases_with_heavy_pairs_and_light_squares": 50,
+    "six_vertex_graphs": 65,
+    "thresholds_per_graph": 5
+  },
+  "signed_polynomial": {
+    "clique_boundary_tests": 1443,
+    "event_ground_pairs": 1024,
+    "four_index_graphs": 64
+  },
+  "status": "pass",
+  "version": "1.0.0"
+}
